@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"path": "../../../bumper"
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"stm32f7xx_hal_def.h": "c",
+			"stm32f7xx_hal.h": "c",
+			"stm32f7xx_hal_conf.h": "c",
+			"can_comm.hpp": "c",
+			"gpio.h": "c",
+			"odrive_stm_can.hpp": "c"
+		}
+	}
+}

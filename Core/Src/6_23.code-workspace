@@ -1,0 +1,33 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"path": "../../../../Developer/STM32CubeIDE/workspace_1.15.1/SRC2024_Automatic"
+		},
+		{
+			"path": "../../../../Developer/STM32CubeIDE/workspace_1.15.1/steer_test_save"
+		},
+		{
+			"path": "../../../../Downloads/ina745-main"
+		},
+		{
+			"path": "../../../bumper"
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"stm32f7xx_hal_def.h": "c",
+			"stm32f7xx_hal.h": "c",
+			"stm32f7xx_hal_conf.h": "c",
+			"can_comm.hpp": "c",
+			"gpio.h": "c",
+			"odrive_stm_can.hpp": "c",
+			"pid.h": "c",
+			"__config": "cpp",
+			"__nullptr": "cpp",
+			"cstring": "cpp"
+		}
+	}
+}

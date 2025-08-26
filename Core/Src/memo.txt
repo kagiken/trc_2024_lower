@@ -1,0 +1,13 @@
+
+odriveを使う時のmain文（）の中身
+       if (g_SW0->isPushed()){
+        while(!g_odrive0->ensureClosedLoop()) {}
+        targetVelocity = 15.0f;
+        g_LED0->Off();
+      }else{
+        g_LED0->On();
+        targetVelocity = 0.0f;
+      }
+      HAL_GPIO_TogglePin(LED1_GPIO_Port, LED1_Pin);
+      printf("odrive0 velocity: %f\n\r",g_odrive0->getLatestFeedback().Vel_Estimate);
+      while(!g_odrive0->setVelocity(targetVelocity)) {}
