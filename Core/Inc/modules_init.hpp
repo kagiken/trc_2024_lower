@@ -103,6 +103,17 @@ extern RobomasterMotor* g_rmMotor7;
 
 extern RobomasterMotorGroup* g_robomasMotorGroup;
 
+extern RobomasterMotor* g_rmMotor8;
+extern RobomasterMotor* g_rmMotor9;
+extern RobomasterMotor* g_rmMotor10;
+extern RobomasterMotor* g_rmMotor11;
+extern RobomasterMotor* g_rmMotor12;
+extern RobomasterMotor* g_rmMotor13;
+extern RobomasterMotor* g_rmMotor14;
+extern RobomasterMotor* g_rmMotor15;
+
+extern RobomasterMotorGroup* g_robomasMotorGroup2;
+
 
 /* エンコーダ用グローバル変数 */
 extern IncrementalEncoder* g_encoder0;

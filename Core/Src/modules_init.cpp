@@ -13,6 +13,7 @@
 #include"BNO055.hpp"
 #include <cstdio>
 #include"odometry_calculator.hpp"
+#include"box.hpp"
 
 volatile uint8_t last_rx_data7;
 
@@ -130,6 +131,31 @@ static RobomasterMotorGroup rmMotorGroup(&hcan2, rmMotorsPtrs);
 RobomasterMotorGroup* g_robomasMotorGroup = &rmMotorGroup;
 
 
+static RobomasterMotor rmMotor8(0, (3591.0 / 187.0) * (43.0 / 51.0), 0.127f, {30.0f,5.0f,0.01f,-100.0f,100.0f}, {0.035f,0.001f,0.00f,-100.0f,100.0f},0.01f,true);
+static RobomasterMotor rmMotor9(1, (3591.0 / 187.0) * (43.0 / 51.0), 0.127f, {30.0f,5.0f,0.01f,-100.0f,100.0f}, {0.31f,0.09f,0.08f,-100.0f,100.0f},0.01f,true);
+static RobomasterMotor rmMotor10(2, (3591.0 / 187.0) * (43.0 / 51.0), 0.127f, {30.0f,5.0f,0.01f,-100.0f,100.0f}, {0.035f,0.001f,0.00f,-100.0f,100.0f},0.01f,true);
+static RobomasterMotor rmMotor11(3, (3591.0 / 187.0) * (43.0 / 51.0), 0.127f, {30.0f,5.0f,0.01f,-100.0f,100.0f}, {0.31f,0.09f,0.08f,-100.0f,100.0f},0.01f,true);
+static RobomasterMotor rmMotor12(4, (3591.0 / 187.0) / 1.28125f, 0.1016f, {20.0f,20.0f,0.05f,-100.0f,100.0f}, {2.0f,0.2f,0.1f,-100.0f,100.0f},0.01f);
+static RobomasterMotor rmMotor13(5, (3591.0 / 187.0) / 1.28125f, 0.1016f, {20.0f,20.0f,0.05f,-100.0f,100.0f}, {2.0f,0.2f,0.1f,-100.0f,100.0f},0.01f);
+static RobomasterMotor rmMotor14(6, (3591.0 / 187.0) / 1.28125f, 0.1016f, {20.0f,20.0f,0.05f,-100.0f,100.0f}, {2.0f,0.2f,0.1f,-100.0f,100.0f},0.01f);
+static RobomasterMotor rmMotor15(7, (3591.0 / 187.0) / 1.28125f, 0.1016f, {20.0f,20.0f,0.05f,-100.0f,100.0f}, {2.0f,0.2f,0.1f,-100.0f,100.0f},0.01f);
+RobomasterMotor* g_rmMotor8 = &rmMotor8;
+RobomasterMotor* g_rmMotor9 = &rmMotor9;
+RobomasterMotor* g_rmMotor10 = &rmMotor10;
+RobomasterMotor* g_rmMotor11 = &rmMotor11;
+RobomasterMotor* g_rmMotor12 = &rmMotor12;
+RobomasterMotor* g_rmMotor13 = &rmMotor13;
+RobomasterMotor* g_rmMotor14 = &rmMotor14;
+RobomasterMotor* g_rmMotor15 = &rmMotor15;
+static std::array<RobomasterMotor*, 8> rmMotorsPtrs2 = {
+    g_rmMotor8, g_rmMotor9, g_rmMotor10, g_rmMotor11,
+    g_rmMotor12, g_rmMotor13, g_rmMotor14, g_rmMotor15
+};
+
+static RobomasterMotorGroup rmMotorGroup2(&hcan1, rmMotorsPtrs2);
+RobomasterMotorGroup* g_robomasMotorGroup2 = &rmMotorGroup2;
+
+
  /* ステア設定 (機体中心からの距離, 旋回時の角度[rad], 最大速度[m/s], 最大角速度[rad/s], 速度型PIDゲイン, 位置型PIDゲイン) */
 static SteerController steer0(0.177922f, atan(-177.4415/177.423), 1, {6.0f, 1.0f, 0.1f,-70.0f,70.0f}, {0.7f,0.1f,0.08f,-100.0f,100.0f});
 static SteerController steer1(0.177922f, atan(177.4415/177.423), -1, {6.0f, 1.0f, 0.1f,-70.0f,70.0f}, {0.7f,0.1f,0.1f,-100.0f,100.0f});
@@ -165,7 +191,9 @@ static void InitializeMotors() {
     rmMotor1.SetControlMode(MotorControlMode::PWM);
     rmMotor2.SetControlMode(MotorControlMode::PWM);
     rmMotor3.SetControlMode(MotorControlMode::PWM);
-    rmMotor4.SetControlMode(MotorControlMode::POSITION_PID);
+    rmMotor4.SetControlMode(MotorControlMode::PWM);
+    rmMotor5.SetControlMode(MotorControlMode::PWM);
+    // rmMotor4.SetControlMode(MotorControlMode::POSITION_PID);
 
 }
 static void InitializeEncoders() {
@@ -266,8 +294,8 @@ void InitializeModules(void) {
     HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO0_MSG_PENDING);
     HAL_CAN_ActivateNotification(&hcan3, CAN_IT_RX_FIFO0_MSG_PENDING);
     HAL_TIM_Base_Start_IT(&htim10);
-    InitializeUartController();
-    InitializeCanController();
+    // InitializeUartController();
+    // InitializeCanController();
     InitializeRosController();
     InitializeMotors();
     InitializeEncoders();
@@ -276,6 +304,8 @@ void InitializeModules(void) {
     // while (!g_odrive0->setAbsolutePosition(0.0f)) {}
     // while (!g_odrive1->setAbsolutePosition(0.0f)) {}
     // SSD1306_Init();
+    
+
     printf("すべてのモジュールが初期化されました。\n\r");
 }
 
@@ -287,11 +317,11 @@ void UpdateModules(void) {
     encoder3.Update();
     encoder4.Update();
     // odometryCalc.Update();
-    rmMotor0.UpdateFeedback(rmMotor0.GetConvertedLinearSpeed());
-    rmMotor1.UpdateFeedback(rmMotor1.GetConvertedLinearSpeed());
-    rmMotor2.UpdateFeedback(rmMotor2.GetConvertedLinearSpeed());
-    rmMotor3.UpdateFeedback(rmMotor3.GetConvertedLinearSpeed());
-    rmMotor4.UpdateFeedback(rmMotor4.GetTotalAngle());
+    // rmMotor0.UpdateFeedback(rmMotor0.GetConvertedLinearSpeed());
+    // rmMotor1.UpdateFeedback(rmMotor1.GetConvertedLinearSpeed());
+    // rmMotor2.UpdateFeedback(rmMotor2.GetConvertedLinearSpeed());
+    // rmMotor3.UpdateFeedback(rmMotor3.GetConvertedLinearSpeed());
+    // rmMotor4.UpdateFeedback(rmMotor4.GetTotalAngle());
     // uart_ctrl.Update();
     // uart_ctrl.GetControllerData();
     // BNO055_Update_Data();
@@ -319,20 +349,25 @@ extern "C" {
             if (g_ros_controller != nullptr && hcan == g_ros_controller->getHandle()) {
                 g_ros_controller->ProcessRosCanMessage(rx_header, rx_data);
                 if(rx_header.StdId == 0x342) {
-                last_rx_data7 = rx_data[7];
+                // last_rx_data7 = rx_data[7];
                 }
                 g_LED2 ->Toggle();
             }
             if (g_robomasMotorGroup != nullptr && hcan == g_robomasMotorGroup->getHandle()) {
-            if(rx_header.StdId == 0x205){
                 g_robomasMotorGroup->ProcessFeedback(rx_header, rx_data);
+                g_rmMotor5 -> UpdateFeedbackFromCAN(rx_data);
+                g_LED6->Toggle();
+            // if(rx_header.StdId == 0x205){
+            //     g_robomasMotorGroup->ProcessFeedback(rx_header, rx_data);
+            //     g_rmMotor5 -> UpdateFeedbackFromCAN(rx_data);
+            //     g_LED6->Toggle();
+            // }
+            // if(rx_header.StdId == 0x206){//使うCANのIDに合わせて変更
+            //     g_robomasMotorGroup->ProcessFeedback(rx_header, rx_data);
+            //     g_rmMotor6 -> UpdateFeedbackFromCAN(rx_data);
+            //     g_LED3->Toggle();
+            // }
             }
-            if(rx_header.StdId == 0x206){//使うCANのIDに合わせて変更
-                g_robomasMotorGroup->ProcessFeedback(rx_header, rx_data);
-                g_rmMotor6 -> UpdateFeedbackFromCAN(rx_data);
-                g_LED3->Toggle();
-            }
-        }
 
             // g_odrive0->onReceive((rx_header.IDE == CAN_ID_EXT) ? (rx_header.ExtId | 0x80000000) : rx_header.StdId, rx_header.DLC, rx_data);
             // g_odrive1->onReceive((rx_header.IDE == CAN_ID_EXT) ? (rx_header.ExtId | 0x80000000) : rx_header.StdId, rx_header.DLC, rx_data);

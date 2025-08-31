@@ -157,14 +157,13 @@ uint32_t ts = 0;
   int box_flag = 0;
   VelocityPIDController pidoutput(0.5f, 0.1f, 0.02f, 0.01f);
   ThreeSteerOutput output0, output1, output2,output3;
+  ArmController left_arm_controller(g_rmMotor6, g_rmMotor7);
+  ArmController right_arm_controller(g_rmMotor4, g_rmMotor5);
   InitializeModules();
 
   /* USER CODE END 2 */
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  // while (!g_odrive0->ensureClosedLoop()) {}
-  // while (!g_odrive0->setControllerMode(2, 1)) {}
-  // while (!g_odrive0->setLimits(30.0f, 50.0f)) {}
   while (1)
   {
     /* USER CODE END WHILE */
@@ -187,24 +186,10 @@ uint32_t ts = 0;
       /*ROSコントローラー更新*/
       if (g_ros_controller != nullptr && g_ros_controller->Update()){
         PcData = g_ros_controller->GetControllerData();
-        Receive_Ros_Command();//boxの自動制御コマンド受信
         g_LED5 ->Toggle();
         // printf("x: %f, y: %f, omega: %f, state: %d", PcData.x_velocity, PcData.y_velocity, PcData.angular_velocity, PcData.state);
-        printf("%d\n\t\r", last_rx_data7);
+        // printf("%d\n\t\r", last_rx_data7);
       }
-
-/*~~~~~~~~~~~~~~~~手動BOX操作~~~~~~~~~~~~~~~~*/
-      if(g_SW0->isPushed()){//open
-        box_flag = 1;
-      }else if(g_SW1->isPushed()){//close
-        box_flag = 2;
-      }else if(g_SW2->isPushed()){//down
-        box_flag = 3;
-      }else if(g_SW3->isPushed()){//up
-        box_flag = 4;
-      }
-        box_flag =  box_manual_control(box_flag);
-
 
 
       /*ステア初期位置設定*/
@@ -241,7 +226,8 @@ uint32_t ts = 0;
       init_flag1 = g_steer1->checkRotationInitFlag(rotation1);
       init_flag2 = g_steer2->checkRotationInitFlag(rotation2);
       init_flag3 = g_steer3->checkRotationInitFlag(rotation3);
-
+      
+      // これによって経路がずれちゃうのの防止のために、回転する時はwheelを0にするのがいいのでは？
 
       /*~~~~~~~~~~~steerとwheelの計算、目標値入力別~~~~~~~~~~~~~*/
 
@@ -270,6 +256,20 @@ uint32_t ts = 0;
       // output3 = g_steer3->computeOutput(rotation3 * PI, g_encoder3->getVelocity(),init_flag3, vx, vy,vtheta*1.5, CoordinateSystem::ROBOT, yaw,reset_flag3);
 
 
+      if (init_flag0) {
+          output0.wheel = 0.0f; 
+      }
+      if (init_flag1) {
+          output1.wheel = 0.0f;
+      }
+      if (init_flag2) {
+          output0.wheel = 0.0f; 
+      }
+      if (init_flag3) {
+          output1.wheel = 0.0f;
+      }
+
+
       /*~~~~~~~~~~~~~~出力関連~~~~~~~~~~~~~~~*/
       /*DCモーター出力（PWM）*/
       g_dcMotor0->SetOutput(output0.wheel);
@@ -295,10 +295,10 @@ uint32_t ts = 0;
       */
     
       /*プリント*/
-      printf("0 = %d\t  1 = %d\t  2 = %d\t  3 = %d\t\n\r",(int)(rotation0 * 180),(int)(rotation1 * 180),(int)(rotation2 * 180),(int)(rotation3 * 180));
+      // printf("0 = %d\t  1 = %d\t  2 = %d\t  3 = %d\t\n\r",(int)(rotation0 * 180),(int)(rotation1 * 180),(int)(rotation2 * 180),(int)(rotation3 * 180));
       // printf("steer = %d\t\r\n" , (int)(output0.steer));
-      // printf("yaw = %d\t" , (int)(yaw));
-      // printf("steer = %d, deg = %d\t\r\n" ,(int)(output1.steer),(int)(rotation3 * 180));
+      // printf("ts = %d\t" , (int)(ts));
+      // printf("steer = %d, deg = %d\t\r\n" ,(int)(output0.steer),(int)(rotation0 * 180));
       // printf("encoder0 = %d \t" ,(int)(g_encoder0->getVelocity()*1000));
       // printf("encoder1 = %d \t" ,(int)(g_encoder1->getVelocity()*1000));
       // printf("encoder2 = %d \t" ,(int)(g_encoder2->getVelocity()*1000));
