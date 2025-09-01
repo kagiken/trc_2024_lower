@@ -157,10 +157,10 @@ RobomasterMotorGroup* g_robomasMotorGroup2 = &rmMotorGroup2;
 
 
  /* ステア設定 (機体中心からの距離, 旋回時の角度[rad], 最大速度[m/s], 最大角速度[rad/s], 速度型PIDゲイン, 位置型PIDゲイン) */
-static SteerController steer0(0.177922f, atan(-177.4415/177.423), 1, {6.0f, 1.0f, 0.1f,-70.0f,70.0f}, {0.7f,0.1f,0.08f,-100.0f,100.0f});
-static SteerController steer1(0.177922f, atan(177.4415/177.423), -1, {6.0f, 1.0f, 0.1f,-70.0f,70.0f}, {0.7f,0.1f,0.1f,-100.0f,100.0f});
-static SteerController steer2(0.177922f, atan(177.4415/-177.423),-1, {6.0f, 1.0f, 0.1f,-70.0f,70.0f}, {0.7f,0.1f,0.08f,-100.0f,100.0f});
-static SteerController steer3(0.177922f, atan(-177.4415/-177.423),1, {6.0f, 1.0f, 0.1f,-70.0f,70.0f}, {0.7f,0.1f,0.08f,-100.0f,100.0f});
+static SteerController steer0(0.177922f, atan(-177.4415/177.423), 1, {6.0f, 1.0f, 0.1f,-85.0f,85.0f}, {0.7f,0.1f,0.08f,-100.0f,100.0f});
+static SteerController steer1(0.177922f, atan(177.4415/177.423), -1, {6.0f, 1.0f, 0.1f,-85.0f,85.0f}, {0.7f,0.1f,0.1f,-100.0f,100.0f});
+static SteerController steer2(0.177922f, atan(177.4415/-177.423),-1, {6.0f, 1.0f, 0.1f,-85.0f,85.0f}, {0.7f,0.1f,0.08f,-100.0f,100.0f});
+static SteerController steer3(0.177922f, atan(-177.4415/-177.423),1, {6.0f, 1.0f, 0.1f,-85.0f,85.0f}, {0.7f,0.1f,0.08f,-100.0f,100.0f});
 
 SteerController* g_steer0 = &steer0;
 SteerController* g_steer1 = &steer1;
@@ -295,10 +295,16 @@ void InitializeModules(void) {
     HAL_CAN_ActivateNotification(&hcan3, CAN_IT_RX_FIFO0_MSG_PENDING);
     HAL_TIM_Base_Start_IT(&htim10);
     // InitializeUartController();
-    // InitializeCanController();
-    InitializeRosController();
+    InitializeCanController();
+    // InitializeRosController();
     InitializeMotors();
     InitializeEncoders();
+    g_steer0 -> steer_init();
+    g_steer1 -> steer_init();
+    g_steer2 -> steer_init();
+    g_steer3 -> steer_init();
+    // HAL_UART_Receive_IT(&huart3, g_uart_controller->GetReceivedByteAddress(), 1);    
+
     // BNO055_Init();
     // InitializeOdometry();
     // while (!g_odrive0->setAbsolutePosition(0.0f)) {}

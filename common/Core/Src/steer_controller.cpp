@@ -142,13 +142,28 @@ FourSteerOutput SteerController::computeOutput_4(float observed_rad , float obse
 
 
 bool SteerController::checkRotationInitFlag(double rotation){
-    if(ABS(rotation) > 5){
-        init_flag_ = true;
-    }else if(ABS(rotation) > 0.5 && init_flag_ == true){
-        init_flag_ = true;
-    }else{
-        init_flag_ =  false;
+    switch (init_state_) {
+        case INIT_STARTUP:
+            // 起動後は必ずゼロ度に戻す
+            if (fabs(rotation) > 0.5) {
+                init_flag_ = true;   // 初期化中
+            } else {
+                init_flag_ = false;  // 初期化完了
+                init_state_ = RUNNING_WITH_SAFETY; // 通常モードへ
+            }
+            break;
+
+        case RUNNING_WITH_SAFETY:
+            if(fabs(rotation) > 5){
+                init_flag_ = true;
+            }else if(fabs(rotation) > 0.5 && init_flag_ == true){
+                init_flag_ = true;
+            }else{
+                init_flag_ =  false;
+            }
+            break;
     }
+    // printf("init_flag = %d\t state = %d\t rotation = %d\t\n\r",(int)init_flag_,(int)init_state_,(int)(rotation*180));
     return init_flag_;
 }
 
@@ -186,4 +201,11 @@ TargetVector SteerController::computeSteerVector(float data_x,float data_y, floa
     prev_vy_ = v.y;
     prev_omega_ = v.omega;
     return v;
+}
+
+
+void SteerController::steer_init() {
+    init_state_ = INIT_STARTUP;
+    init_flag_ = true;
+    prev_vx_ = prev_vy_ = prev_omega_ = 0.0f;
 }

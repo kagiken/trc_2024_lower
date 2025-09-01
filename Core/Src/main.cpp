@@ -142,14 +142,18 @@ uint32_t ts = 0;
   g_LED5->Off();
   g_LED6->Off();
   g_LED7->Off();
-  bool init_flag0 = false;
-  bool init_flag1 = false;
-  bool init_flag2 = false;
-  bool init_flag3 = false;
+  bool init_flag0 = true;
+  bool init_flag1 = true;
+  bool init_flag2 = true;
+  bool init_flag3 = true;
   bool reset_flag0 = false;
   bool reset_flag1 = false;
   bool reset_flag2 = false;
   bool reset_flag3 = false;
+  double rotation0 = 0.0;
+  double rotation1 = 0.0;
+  double rotation2 = 0.0;
+  double rotation3 = 0.0;;
 
   float x_velocity, y_velocity;
   float per;
@@ -188,7 +192,6 @@ uint32_t ts = 0;
         PcData = g_ros_controller->GetControllerData();
         g_LED5 ->Toggle();
         // printf("x: %f, y: %f, omega: %f, state: %d", PcData.x_velocity, PcData.y_velocity, PcData.angular_velocity, PcData.state);
-        // printf("%d\n\t\r", last_rx_data7);
       }
 
 
@@ -216,32 +219,31 @@ uint32_t ts = 0;
       g_can_comm->GetDecodedDoubleMessageById(0x003, rad_3);
 
       /*ステア誤差補正（ステアを正面に向けるため）*/
-      double rotation0 = rad_0 - 0.12777;
-      double rotation1 = rad_1 - 0.75;
-      double rotation2 = rad_2 + 0.4055;
-      double rotation3 = rad_3 + 0.21111;
+      rotation0 = rad_0 - 1.12777;
+      rotation1 = rad_1 - 1.75;
+      rotation2 = rad_2 + 1.4055;
+      rotation3 = rad_3 + 1.21111;
 
       /*回転しすぎ防止の為のフラグ*/
+      // プログラム始まって1回目は必ず０度まで初期化、その後は５回転以上すると初期化
       init_flag0 = g_steer0->checkRotationInitFlag(rotation0);
       init_flag1 = g_steer1->checkRotationInitFlag(rotation1);
       init_flag2 = g_steer2->checkRotationInitFlag(rotation2);
       init_flag3 = g_steer3->checkRotationInitFlag(rotation3);
       
-      // これによって経路がずれちゃうのの防止のために、回転する時はwheelを0にするのがいいのでは？
-
       /*~~~~~~~~~~~steerとwheelの計算、目標値入力別~~~~~~~~~~~~~*/
 
       /*PS3コントローラーでの操縦（ロボット座標）*/
-      // output0 = g_steer0->computeOutput(rotation0 * PI, g_encoder0->getVelocity(),init_flag0, ps3.x_velocity, ps3.y_velocity,ps3.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag0);
-      // output1 = g_steer1->computeOutput(rotation1 * PI, g_encoder1->getVelocity(),init_flag1, ps3.x_velocity, ps3.y_velocity,ps3.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag1);
-      // output2 = g_steer2->computeOutput(rotation2 * PI, g_encoder2->getVelocity(),init_flag2, ps3.x_velocity, ps3.y_velocity,ps3.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag2);
-      // output3 = g_steer3->computeOutput(rotation3 * PI, g_encoder3->getVelocity(),init_flag3, ps3.x_velocity, ps3.y_velocity,ps3.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag3);
+      output0 = g_steer0->computeOutput(rotation0 * PI, g_encoder0->getVelocity(),init_flag0, ps3.x_velocity, ps3.y_velocity,ps3.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag0);
+      output1 = g_steer1->computeOutput(rotation1 * PI, g_encoder1->getVelocity(),init_flag1, ps3.x_velocity, ps3.y_velocity,ps3.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag1);
+      output2 = g_steer2->computeOutput(rotation2 * PI, g_encoder2->getVelocity(),init_flag2, ps3.x_velocity, ps3.y_velocity,ps3.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag2);
+      output3 = g_steer3->computeOutput(rotation3 * PI, g_encoder3->getVelocity(),init_flag3, ps3.x_velocity, ps3.y_velocity,ps3.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag3);
 
       /*PCからのROS操縦*/
-      output0 = g_steer0->computeOutput(rotation0 * PI, g_encoder0->getVelocity(),init_flag0, PcData.x_velocity, PcData.y_velocity,PcData.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag0);
-      output1 = g_steer1->computeOutput(rotation1 * PI, g_encoder1->getVelocity(),init_flag1, PcData.x_velocity, PcData.y_velocity,PcData.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag1);
-      output2 = g_steer2->computeOutput(rotation2 * PI, g_encoder2->getVelocity(),init_flag2, PcData.x_velocity, PcData.y_velocity,PcData.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag2);
-      output3 = g_steer3->computeOutput(rotation3 * PI, g_encoder3->getVelocity(),init_flag3, PcData.x_velocity, PcData.y_velocity,PcData.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag3);
+      // output0 = g_steer0->computeOutput(rotation0 * PI, g_encoder0->getVelocity(),init_flag0, PcData.x_velocity, PcData.y_velocity,PcData.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag0);
+      // output1 = g_steer1->computeOutput(rotation1 * PI, g_encoder1->getVelocity(),init_flag1, PcData.x_velocity, PcData.y_velocity,PcData.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag1);
+      // output2 = g_steer2->computeOutput(rotation2 * PI, g_encoder2->getVelocity(),init_flag2, PcData.x_velocity, PcData.y_velocity,PcData.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag2);
+      // output3 = g_steer3->computeOutput(rotation3 * PI, g_encoder3->getVelocity(),init_flag3, PcData.x_velocity, PcData.y_velocity,PcData.angular_velocity, CoordinateSystem::ROBOT, yaw,reset_flag3);
 
 
       /*PS3コントローラーでの操縦（ワールド座標）*/
@@ -256,6 +258,7 @@ uint32_t ts = 0;
       // output3 = g_steer3->computeOutput(rotation3 * PI, g_encoder3->getVelocity(),init_flag3, vx, vy,vtheta*1.5, CoordinateSystem::ROBOT, yaw,reset_flag3);
 
 
+// 経路移動中のステア修正時にwheelが回ったままになって経路がずれるのを防止するために、init_flagがtrueのときはwheelを0にする
       if (init_flag0) {
           output0.wheel = 0.0f; 
       }
@@ -295,7 +298,8 @@ uint32_t ts = 0;
       */
     
       /*プリント*/
-      // printf("0 = %d\t  1 = %d\t  2 = %d\t  3 = %d\t\n\r",(int)(rotation0 * 180),(int)(rotation1 * 180),(int)(rotation2 * 180),(int)(rotation3 * 180));
+      // printf("0 = %d\t  1 = %d\t  2 = %d\t  3 = %d\t",(int)(rotation0 * 180),(int)(rotation1 * 180),(int)(rotation2 * 180),(int)(rotation3 * 180));
+      // printf("init = %d, %d, %d, %d\t\n\r",(int)init_flag0,(int)init_flag1,(int)init_flag2,(int)init_flag3);
       // printf("steer = %d\t\r\n" , (int)(output0.steer));
       // printf("ts = %d\t" , (int)(ts));
       // printf("steer = %d, deg = %d\t\r\n" ,(int)(output0.steer),(int)(rotation0 * 180));
@@ -303,9 +307,9 @@ uint32_t ts = 0;
       // printf("encoder1 = %d \t" ,(int)(g_encoder1->getVelocity()*1000));
       // printf("encoder2 = %d \t" ,(int)(g_encoder2->getVelocity()*1000));
       // printf("encoder3 = %d \t\r\n" ,(int)(g_encoder3->getVelocity()*1000));
-      // printf("x: %d, y: %d, omega: %d\t\r\n",(int) (ps3.x_velocity*100), (int)(ps3.y_velocity*100), (int)(ps3.angular_velocity*100));
+      printf("x: %d, y: %d, omega: %d\t\r\n",(int) (ps3.x_velocity*100), (int)(ps3.y_velocity*100), (int)(ps3.angular_velocity*100));
       // printf("%d\t\r\n",(int) (ps3.angular_velocity));
-
+    
     
   }
   /* USER CODE END 3 */
